@@ -62,6 +62,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
     final margin = _number(_marginController.text);
     final mrp = _number(_mrpController.text);
     final quantity = int.tryParse(_quantityInUnitController.text.trim());
+
     if (sellerPrice == null ||
         sellerPrice < 0 ||
         margin == null ||
@@ -72,12 +73,19 @@ class _EditProductScreenState extends State<EditProductScreen> {
       return;
     }
 
-    final actual = sellerPrice * (1 + margin / 100);
-    _setCalculatedText(_actualPriceController, actual);
+    // Keep the original calculated price precise.
+    // Only the actual selling price is rounded.
+    final calculatedPrice = sellerPrice * (1 + margin / 100);
+    final actual = calculatedPrice.round();
+
+    _setCalculatedText(_actualPriceController, actual.toDouble());
+
+    // Unit price uses the precise calculated price, not the rounded price.
     _setCalculatedText(
       _unitPriceController,
-      quantity == null || quantity < 1 ? null : actual / quantity,
+      quantity == null || quantity < 1 ? null : calculatedPrice / quantity,
     );
+
     _setCalculatedText(
       _mrpUnitPriceController,
       mrp == null || mrp < 0 || quantity == null || quantity < 1
@@ -91,18 +99,22 @@ class _EditProductScreenState extends State<EditProductScreen> {
       _loading = true;
       _error = null;
     });
+
     try {
       final doc = await FirebaseFirestore.instance
           .collection('products')
           .doc(widget.productId)
           .get();
+
       final data = doc.data();
+
       if (data == null ||
           data['sellerId'] != FirebaseAuth.instance.currentUser?.uid) {
         throw StateError(
           'This product is unavailable or belongs to another seller.',
         );
       }
+
       if (data['sellerSellingPrice'] is! num || data['marginPercent'] is! num) {
         throw StateError(
           'This product needs margin configuration from an Admin before it can be edited.',
@@ -110,20 +122,27 @@ class _EditProductScreenState extends State<EditProductScreen> {
       }
 
       _product = data;
+
       _sellerPriceController.text = catalogNumber(
         data['sellerSellingPrice'],
       ).toString();
+
       _marginController.text = catalogNumber(data['marginPercent']).toString();
+
       _mrpController.text = catalogNumber(data['mrp']).toString();
+
       _minimumController.text = (data['minOrderQuantity'] ?? '').toString();
+
       _quantityInUnitController.text = (data['howManyProductsInUnit'] ?? '')
           .toString();
+
       _unitTypeController.text = (data['unitTypes'] ?? '').toString();
       _warrantyController.text = (data['warranty'] ?? '').toString();
       _descriptionController.text = (data['description'] ?? '').toString();
       _frontImageController.text = (data['frontImage'] ?? '').toString();
       _backImageController.text = (data['backImage'] ?? '').toString();
       _sideImageController.text = (data['sideImage'] ?? '').toString();
+
       _recalculatePrices();
     } catch (error) {
       _error = error is StateError
@@ -142,6 +161,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
     final mrp = _number(_mrpController.text);
     final minimum = int.tryParse(_minimumController.text.trim());
     final quantity = int.tryParse(_quantityInUnitController.text.trim());
+
     if (sellerPrice == null ||
         sellerPrice < 0 ||
         margin == null ||
@@ -156,7 +176,11 @@ class _EditProductScreenState extends State<EditProductScreen> {
       return;
     }
 
-    final actual = sellerPrice * (1 + margin / 100);
+    // Calculate the precise price first.
+    // Round only the actual selling price.
+    final calculatedPrice = sellerPrice * (1 + margin / 100);
+    final actual = calculatedPrice.round();
+
     if (mrp < actual) {
       setState(() => _error = 'MRP must be at least the actual selling price.');
       return;
@@ -166,6 +190,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
       _saving = true;
       _error = null;
     });
+
     try {
       final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) throw StateError('Signed out.');
@@ -174,12 +199,19 @@ class _EditProductScreenState extends State<EditProductScreen> {
           .collection('products')
           .doc(widget.productId)
           .update({
-            // Sellers may change their base price. The margin remains Admin-only.
+            // Sellers may change their base price.
+            // The margin remains Admin-only.
             'sellerSellingPrice': sellerPrice,
+
+            // Store actual selling price as a whole rupee.
             'actualSellingPrice': actual,
             'sellingPrice': actual,
+
             'mrp': mrp,
-            'unitPrice': actual / quantity,
+
+            // Preserve precision for unit price calculation.
+            'unitPrice': calculatedPrice / quantity,
+
             'mrpUnitPrice': mrp / quantity,
             'minOrderQuantity': minimum,
             'howManyProductsInUnit': quantity,
@@ -203,6 +235,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
 
   String? _numberValidator(String? value) {
     final number = _number(value ?? '');
+
     return number == null || !number.isFinite || number < 0
         ? 'Enter a valid non-negative number'
         : null;
@@ -210,6 +243,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
 
   String? _quantityValidator(String? value) {
     final number = int.tryParse(value?.trim() ?? '');
+
     return number == null || number < 1
         ? 'Enter a positive whole number'
         : null;
@@ -217,8 +251,11 @@ class _EditProductScreenState extends State<EditProductScreen> {
 
   String? _imageValidator(String? value) {
     final text = value?.trim() ?? '';
+
     if (text.isEmpty) return null;
+
     final uri = Uri.tryParse(text);
+
     return uri == null || uri.scheme != 'https' || uri.host.isEmpty
         ? 'Use a valid HTTPS URL'
         : null;
@@ -244,6 +281,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
     ]) {
       controller.dispose();
     }
+
     super.dispose();
   }
 
@@ -285,6 +323,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                     Text('Product: ${_product!['productName']}'),
                     Text('Category: ${_product!['category']}'),
                     const SizedBox(height: 16),
+
                     const Text(
                       'Pricing',
                       style: TextStyle(
@@ -293,6 +332,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
+
                     _field(
                       _sellerPriceController,
                       'Your Selling Price (₹)',
@@ -301,16 +341,19 @@ class _EditProductScreenState extends State<EditProductScreen> {
                       ),
                       validator: _numberValidator,
                     ),
+
                     _field(
                       _marginController,
                       'Admin Margin (%)',
                       readOnly: true,
                     ),
+
                     _field(
                       _actualPriceController,
                       'Actual Selling Price (₹)',
                       readOnly: true,
                     ),
+
                     _field(
                       _mrpController,
                       'MRP (₹)',
@@ -319,17 +362,21 @@ class _EditProductScreenState extends State<EditProductScreen> {
                       ),
                       validator: _numberValidator,
                     ),
+
                     _field(
                       _unitPriceController,
                       'Unit Price (₹)',
                       readOnly: true,
                     ),
+
                     _field(
                       _mrpUnitPriceController,
                       'MRP Unit Price (₹)',
                       readOnly: true,
                     ),
+
                     const SizedBox(height: 8),
+
                     const Text(
                       'Packaging & Details',
                       style: TextStyle(
@@ -338,18 +385,21 @@ class _EditProductScreenState extends State<EditProductScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
+
                     _field(
                       _minimumController,
                       'Minimum Order Quantity',
                       keyboardType: TextInputType.number,
                       validator: _quantityValidator,
                     ),
+
                     _field(
                       _quantityInUnitController,
                       'Quantity in 1 Unit',
                       keyboardType: TextInputType.number,
                       validator: _quantityValidator,
                     ),
+
                     _field(
                       _unitTypeController,
                       'Unit Type',
@@ -358,6 +408,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                           ? 'Required'
                           : null,
                     ),
+
                     _field(
                       _warrantyController,
                       'Warranty',
@@ -366,6 +417,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                           ? 'Required'
                           : null,
                     ),
+
                     _field(
                       _descriptionController,
                       'Description',
@@ -380,7 +432,9 @@ class _EditProductScreenState extends State<EditProductScreen> {
                       const SizedBox(height: 8),
                       Text(_error!, style: const TextStyle(color: Colors.red)),
                     ],
+
                     const SizedBox(height: 16),
+
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(

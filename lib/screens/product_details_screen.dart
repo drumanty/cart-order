@@ -369,9 +369,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     return rating.isEmpty ? 'Not rated yet' : rating;
   }
 
-  String get _productMrp => _product['mrp'] ?? '';
+  String get _productMrp => (_product['mrp'] ?? '').toString();
 
-  String get _sellingPrice => _product['sellingPrice'] ?? '';
+  String get _sellingPrice => (_product['sellingPrice'] ?? '').toString();
 
   String get _moq => _product['minOrderQuantity'] ?? '';
 
@@ -1671,7 +1671,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
               children: [
                 Text(
-                  item['title'] as String,
+                  (item['title'] ?? '').toString(),
 
                   style: TextStyle(
                     fontSize: 11,
@@ -1691,7 +1691,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 SizedBox(height: 2),
 
                 Text(
-                  item['price'] as String,
+                  (item['price'] ?? '').toString(),
 
                   style: TextStyle(
                     fontSize: 11,

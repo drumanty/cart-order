@@ -779,9 +779,13 @@ class _ProductEditorState extends State<_ProductEditor> {
       _set(_mrpUnit, null);
       return;
     }
-    final actual = seller * (1 + margin / 100);
-    _set(_actual, actual);
-    _set(_unitPrice, qty == null || qty < 1 ? null : actual / qty);
+    // Keep the calculated price precise for unit-price calculation.
+    // Only the actual selling price is rounded to the nearest whole rupee.
+    final calculatedPrice = seller * (1 + margin / 100);
+    final actual = calculatedPrice.round();
+
+    _set(_actual, actual.toDouble());
+    _set(_unitPrice, qty == null || qty < 1 ? null : calculatedPrice / qty);
     _set(_mrpUnit, mrp == null || qty == null || qty < 1 ? null : mrp / qty);
   }
 
@@ -841,7 +845,11 @@ class _ProductEditorState extends State<_ProductEditor> {
       _notice('Enter valid prices, margin and positive quantities.');
       return;
     }
-    final actual = base * (1 + margin / 100);
+    // Store actual selling price as a whole rupee, while preserving
+    // the precise calculated value for unit-price calculation.
+    final calculatedPrice = base * (1 + margin / 100);
+    final actual = calculatedPrice.round();
+
     if (mrp < actual) {
       _notice('MRP must be at least the actual selling price.');
       return;
@@ -892,7 +900,7 @@ class _ProductEditorState extends State<_ProductEditor> {
             'actualSellingPrice': actual,
             'sellingPrice': actual,
             'mrp': mrp,
-            'unitPrice': actual / qty,
+            'unitPrice': calculatedPrice / qty,
             'mrpUnitPrice': mrp / qty,
             'minOrderQuantity': moq,
             'howManyProductsInUnit': qty,

@@ -106,11 +106,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _setCalculatedText(_mrpUnitPriceController, null);
       return;
     }
-    final actualSellingPrice = sellerPrice * (1 + margin / 100);
-    _setCalculatedText(_actualSellingPriceController, actualSellingPrice);
+    // Keep the calculated price precise for unit-price calculation.
+    // Only the actual selling price is rounded to the nearest whole rupee.
+    final calculatedPrice = sellerPrice * (1 + margin / 100);
+    final actualSellingPrice = calculatedPrice.round();
+
+    _setCalculatedText(
+      _actualSellingPriceController,
+      actualSellingPrice.toDouble(),
+    );
     _setCalculatedText(
       _unitPriceController,
-      quantity == null || quantity < 1 ? null : actualSellingPrice / quantity,
+      quantity == null || quantity < 1 ? null : calculatedPrice / quantity,
     );
     _setCalculatedText(
       _mrpUnitPriceController,
@@ -183,10 +190,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
       );
       return;
     }
-    // Keep the stored values unrounded so the Firestore rule can verify the
-    // formula exactly. The UI displays these values rounded to two decimals.
-    final actualSellingPrice = sellerPrice * (1 + margin / 100);
-    final unitPrice = actualSellingPrice / quantity;
+    // Store actualSellingPrice as a whole rupee using standard rounding.
+    // Keep the original calculated decimal for the unit-price calculation.
+    final calculatedPrice = sellerPrice * (1 + margin / 100);
+    final actualSellingPrice = calculatedPrice.round();
+    final unitPrice = calculatedPrice / quantity;
     final mrpUnitPrice = mrp / quantity;
     if (mrp < actualSellingPrice) {
       ScaffoldMessenger.of(context).showSnackBar(
