@@ -61,6 +61,17 @@ class _HomeScreenState extends State<HomeScreen> with CatalogState<HomeScreen> {
 
   String _text(dynamic value) => (value ?? '').toString();
 
+  String _packagesWithUnit(dynamic packagesValue, dynamic unitValue) {
+    final packages = _text(packagesValue).trim();
+    final unit = _text(unitValue).trim();
+
+    if (packages.isEmpty) return '';
+    if (unit.isEmpty || packages.toLowerCase().endsWith(unit.toLowerCase())) {
+      return packages;
+    }
+    return '$packages $unit';
+  }
+
   List<Map<String, String>> get _categories => [
     {'name': 'All', 'icon': 'category', 'imageUrl': ''},
 
@@ -750,14 +761,11 @@ class _HomeScreenState extends State<HomeScreen> with CatalogState<HomeScreen> {
                           unit: _text(product['unitTypes']),
 
                           specs: {
-                            'Packages:': _text(
+                            'Packages:': _packagesWithUnit(
                               product['howManyProductsInUnit'],
+                              product['unitTypes'],
                             ),
-<<<<<<< HEAD
-                            
-=======
 
->>>>>>> d3aaeb3 (MOQ update)
                             'Min quantity:': _text(product['minOrderQuantity']),
 
                             'Selling Price:': _text(product['sellingPrice']),

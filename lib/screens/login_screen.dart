@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'signup_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'auth_navigation.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -24,6 +25,29 @@ class _LoginScreenState extends State<LoginScreen> {
     _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _callSupport() async {
+    final supportUri = Uri(scheme: 'tel', path: '+918069645312');
+
+    try {
+      final launched = await launchUrl(
+        supportUri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Unable to open the phone dialler.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Unable to open the phone dialler.')),
+        );
+      }
+    }
   }
 
   Future<void> _handleLogin() async {
@@ -258,7 +282,27 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 18),
+
+                Center(
+                  child: TextButton.icon(
+                    onPressed: _callSupport,
+                    icon: const Icon(
+                      Icons.headset_mic_outlined,
+                      size: 18,
+                      color: Color(0xFF0052FF),
+                    ),
+                    label: const Text(
+                      'Need Help? Call Support',
+                      style: TextStyle(
+                        color: Color(0xFF0052FF),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
               ],
             ),
           ),

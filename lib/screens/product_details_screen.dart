@@ -379,7 +379,20 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
   late final Stream<DocumentSnapshot<Map<String, dynamic>>>? _detailsStream;
 
-  String get _packages => _product['howManyProductsInUnit'] ?? '';
+  String get _packages => (_product['howManyProductsInUnit'] ?? '').toString();
+
+  // Show the package count together with its unit, e.g. 20 pcs or 2 kg.
+  // Avoid repeating the unit if the saved package value already contains it.
+  String get _packagesWithUnit {
+    final packages = _packages.trim();
+    final unit = _unitType.trim();
+
+    if (packages.isEmpty) return '';
+    if (unit.isEmpty || packages.toLowerCase().endsWith(unit.toLowerCase())) {
+      return packages;
+    }
+    return '$packages $unit';
+  }
 
   String get _material => _product['description'] ?? '';
 
@@ -1077,7 +1090,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
                             label: 'Packages',
 
-                            value: _packages,
+                            value: _packagesWithUnit,
                           ),
 
                           _buildHighlightRow(

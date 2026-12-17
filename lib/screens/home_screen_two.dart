@@ -60,6 +60,19 @@ class _HomeScreenTwoState extends State<HomeScreenTwo>
 
   String _text(dynamic value) => (value ?? '').toString();
 
+  // Display the package count together with its unit, e.g. 20 pcs or 2 kg.
+  // If the package value already contains the unit, do not repeat it.
+  String _packagesWithUnit(dynamic packagesValue, dynamic unitValue) {
+    final packages = _text(packagesValue).trim();
+    final unit = _text(unitValue).trim();
+
+    if (packages.isEmpty) return '';
+    if (unit.isEmpty || packages.toLowerCase().endsWith(unit.toLowerCase())) {
+      return packages;
+    }
+    return '$packages $unit';
+  }
+
   List<Map<String, String>> get _categories => [
     {'name': 'All', 'icon': 'category', 'imageUrl': ''},
     ...catalogCategoryItems.map(
@@ -762,14 +775,11 @@ class _HomeScreenTwoState extends State<HomeScreenTwo>
                           unit: _text(product['unitTypes']),
 
                           specs: {
-                            'Packages:': _text(
+                            'Packages:': _packagesWithUnit(
                               product['howManyProductsInUnit'],
+                              product['unitTypes'],
                             ),
-<<<<<<< HEAD
-'Min quantity:': _text(product['minOrderQuantity']),
-=======
                             'Min quantity:': _text(product['minOrderQuantity']),
->>>>>>> d3aaeb3 (MOQ update)
 
                             'Selling Price:': _text(product['sellingPrice']),
 
