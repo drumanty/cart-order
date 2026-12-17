@@ -830,7 +830,7 @@ class _ProductEditorState extends State<_ProductEditor> {
     final base = _number(_sellerPrice.text);
     final margin = _number(_margin.text);
     final mrp = _number(_mrp.text);
-    final moq = int.tryParse(_moq.text.trim());
+    final moq = _moq.text.trim();
     final qty = int.tryParse(_qty.text.trim());
     if (base == null ||
         base < 0 ||
@@ -838,8 +838,7 @@ class _ProductEditorState extends State<_ProductEditor> {
         margin < 0 ||
         margin > 100 ||
         mrp == null ||
-        moq == null ||
-        moq < 1 ||
+        moq.isEmpty ||
         qty == null ||
         qty < 1) {
       _notice('Enter valid prices, margin and positive quantities.');
@@ -1047,7 +1046,13 @@ class _ProductEditorState extends State<_ProductEditor> {
             const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(child: _integer(_moq, 'Min order quantity')),
+                Expanded(
+                  child: _field(
+                    _moq,
+                    'Minimum order quantity (e.g. 10 Pieces)',
+                    required: true,
+                  ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(child: _integer(_qty, 'Qty in unit')),
               ],

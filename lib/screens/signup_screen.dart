@@ -770,7 +770,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       const SizedBox(height: 14),
                       _buildInputField(
                         controller: _cityController,
-                        hintText: 'City',
+                        hintText: 'District',
                         icon: Icons.location_on_outlined,
                       ),
                       const SizedBox(height: 14),

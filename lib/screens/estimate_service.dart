@@ -49,12 +49,33 @@ class EstimateService {
     }
   }
 
+  // Firestore stores MOQ as descriptive text (for example, "50 Pieces").
+  // Cart quantity validation still needs its numeric quantity.
   static int minimum(Map<String, dynamic> p) {
-    final n = p['minOrderQuantity'];
-    if (n is! int || n < 1 || n > 1000000) {
-      throw StateError('Invalid minimum order quantity.');
+    final raw = p['minOrderQuantity'];
+    int? n;
+
+    if (raw is int) {
+      n = raw;
+    } else if (raw is num && raw.isFinite && raw == raw.roundToDouble()) {
+      n = raw.toInt();
+    } else if (raw is String) {
+      // Read the leading quantity while preserving the full text for display.
+      final match = RegExp(r'^\s*(\d+)').firstMatch(raw);
+      n = match == null ? null : int.tryParse(match.group(1)!);
+    }
+
+    if (n == null || n < 1 || n > 1000000) {
+      throw StateError(
+        'Invalid minimum order quantity. Enter a value starting with a quantity, such as "50 Pieces" or "1 Box".',
+      );
     }
     return n;
+  }
+
+  static String minimumLabel(dynamic value) {
+    final label = text(value).trim();
+    return label.isEmpty ? '1' : label;
   }
 
   static Future<void> addProduct(String productId) async {
@@ -137,6 +158,19 @@ class EstimateService {
       }
       final price = p['sellingPrice'];
       final priceValid = price is num && price.isFinite && price >= 0;
+
+      // A single legacy/invalid cart product must not prevent every other
+      // cart row from loading. Keep the row visible so the buyer can remove it,
+      // but mark it unavailable and block checkout until its MOQ is corrected.
+      int parsedMinimum = 1;
+      bool minimumValid = true;
+      try {
+        parsedMinimum = minimum(p);
+      } on StateError {
+        minimumValid = false;
+      }
+      final minimumText = minimumLabel(p['minOrderQuantity']);
+
       result.add({
         'id': doc.id,
         'title': text(p['productName']).isEmpty
@@ -147,15 +181,18 @@ class EstimateService {
         'price': priceValid ? paise(price) / 100 : 0.0,
         'pricePaise': priceValid ? paise(price) : 0,
         'quantity': doc.data()['quantity'] as int,
-        'minimumQuantity': p['minOrderQuantity'] is int
-            ? p['minOrderQuantity']
-            : 1,
+        // Numeric fallback is display-only when MOQ is invalid; availability
+        // is false below, so validate() will prevent checkout.
+        'minimumQuantity': parsedMinimum,
+        'minimumQuantityLabel': minimumText,
+        'minimumQuantityValid': minimumValid,
         'sellerId': seller,
         'shopName': text(p['sellerShopName']),
         'imageUrl': text(p['frontImage']),
         'minimumPaise': shopMinimums[seller] ?? 0,
         'available':
             priceValid &&
+            minimumValid &&
             p['isActive'] == true &&
             p['status'] == 'Approved' &&
             p['inStock'] == true,

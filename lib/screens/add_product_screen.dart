@@ -168,7 +168,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     final sellerPrice = _number(_sellerPriceController.text);
     final margin = _number(_marginController.text);
     final mrp = _number(_mrpController.text);
-    final moq = int.tryParse(_minOrderController.text.trim());
+    final moq = _minOrderController.text.trim();
     final quantity = int.tryParse(_howManyInUnitController.text.trim());
     if (sellerPrice == null ||
         sellerPrice < 0 ||
@@ -177,8 +177,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
         margin > 100 ||
         mrp == null ||
         mrp < 0 ||
-        moq == null ||
-        moq < 1 ||
+        moq.isEmpty ||
+        moq.length > 100 ||
         quantity == null ||
         quantity < 1) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -512,15 +512,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   Expanded(
                     child: TextFormField(
                       controller: _minOrderController,
-                      keyboardType: TextInputType.number,
+                      keyboardType: TextInputType.text,
                       decoration: _inputDecoration(
-                        'Min Order Quantity',
-                        hint: '50',
+                        'Minimum Order Quantity',
+                        hint: 'e.g. 50 Pieces / 1 Box / 5 Rolls',
                       ),
                       validator: (value) {
-                        final number = int.tryParse(value?.trim() ?? '');
-                        if (number == null || number <= 0) {
-                          return 'Enter a positive whole number';
+                        final moq = value?.trim() ?? '';
+                        if (moq.isEmpty) {
+                          return 'Enter minimum order quantity';
+                        }
+                        if (moq.length > 100) {
+                          return 'Maximum 100 characters';
                         }
                         return null;
                       },

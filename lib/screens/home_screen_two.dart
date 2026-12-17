@@ -765,7 +765,11 @@ class _HomeScreenTwoState extends State<HomeScreenTwo>
                             'Packages:': _text(
                               product['howManyProductsInUnit'],
                             ),
+<<<<<<< HEAD
 'Min quantity:': _text(product['minOrderQuantity']),
+=======
+                            'Min quantity:': _text(product['minOrderQuantity']),
+>>>>>>> d3aaeb3 (MOQ update)
 
                             'Selling Price:': _text(product['sellingPrice']),
 

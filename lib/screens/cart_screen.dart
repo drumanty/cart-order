@@ -497,7 +497,7 @@ class _CartScreenState extends State<CartScreen> {
                                           const SizedBox(height: 2),
 
                                           Text(
-                                            '${item['color']} • MOQ: ${item['minimumQuantity']}${item['available'] == true ? '' : ' • Unavailable'}',
+                                            '${item['color']} • MOQ: ${item['minimumQuantityLabel'] ?? item['minimumQuantity']}${item['available'] == true ? '' : ' • Unavailable'}',
 
                                             style: TextStyle(
                                               fontSize: 11,

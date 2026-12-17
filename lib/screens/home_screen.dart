@@ -753,7 +753,11 @@ class _HomeScreenState extends State<HomeScreen> with CatalogState<HomeScreen> {
                             'Packages:': _text(
                               product['howManyProductsInUnit'],
                             ),
+<<<<<<< HEAD
                             
+=======
+
+>>>>>>> d3aaeb3 (MOQ update)
                             'Min quantity:': _text(product['minOrderQuantity']),
 
                             'Selling Price:': _text(product['sellingPrice']),
@@ -1140,6 +1144,30 @@ class _HomeScreenState extends State<HomeScreen> with CatalogState<HomeScreen> {
 
     required String imageUrl,
   }) async {
+    // Ask for confirmation before continuing with the enquiry submission.
+    final shouldSubmit = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Confirm Enquiry'),
+        content: Text(
+          'Are you sure you want to send an enquiry for "$productName"?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('No'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Yes'),
+          ),
+        ],
+      ),
+    );
+
+    // Do not submit anything if the buyer selects No or closes the dialog.
+    if (shouldSubmit != true || !mounted) return;
+
     try {
       final user = FirebaseAuth.instance.currentUser;
 

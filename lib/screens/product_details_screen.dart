@@ -80,6 +80,32 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   Future<void> _requestSample() async {
     if (!_canUseBuyerActions || _sendingSample) return;
 
+    // Confirm the sample request before performing any database operations.
+    final shouldSubmit = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Confirm Sample Request'),
+        content: Text(
+          'Are you sure you want to request a sample of '
+          '"${(_product['productName'] ?? 'this product').toString()}"?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('No'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Yes'),
+          ),
+        ],
+      ),
+    );
+
+    // Do not continue if the buyer selects No, closes the dialog,
+    // or this screen is no longer mounted.
+    if (shouldSubmit != true || !mounted) return;
+
     setState(() => _sendingSample = true);
 
     try {

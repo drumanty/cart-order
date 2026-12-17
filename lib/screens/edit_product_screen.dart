@@ -159,7 +159,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
     final sellerPrice = _number(_sellerPriceController.text);
     final margin = _number(_marginController.text);
     final mrp = _number(_mrpController.text);
-    final minimum = int.tryParse(_minimumController.text.trim());
+    final minimum = _minimumController.text.trim();
     final quantity = int.tryParse(_quantityInUnitController.text.trim());
 
     if (sellerPrice == null ||
@@ -168,8 +168,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
         margin < 0 ||
         mrp == null ||
         mrp < 0 ||
-        minimum == null ||
-        minimum < 1 ||
+        minimum.isEmpty ||
         quantity == null ||
         quantity < 1) {
       setState(() => _error = 'Enter valid prices and positive quantities.');
@@ -389,8 +388,10 @@ class _EditProductScreenState extends State<EditProductScreen> {
                     _field(
                       _minimumController,
                       'Minimum Order Quantity',
-                      keyboardType: TextInputType.number,
-                      validator: _quantityValidator,
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? 'Enter minimum order quantity'
+                          : null,
                     ),
 
                     _field(
