@@ -753,10 +753,8 @@ class _HomeScreenState extends State<HomeScreen> with CatalogState<HomeScreen> {
                             'Packages:': _text(
                               product['howManyProductsInUnit'],
                             ),
-
-                            'Min quantity:':
-                                '${_text(product['minOrderQuantity'])} ${_text(product['unitTypes'])}'
-                                    .trim(),
+                            
+                            'Min quantity:': _text(product['minOrderQuantity']),
 
                             'Selling Price:': _text(product['sellingPrice']),
 
