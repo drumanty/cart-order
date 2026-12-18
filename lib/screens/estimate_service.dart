@@ -230,12 +230,6 @@ class EstimateService {
       }
     }
     for (final entries in group(items).values) {
-      // Each request can be fully validated by Firestore's per-write document-access budget.
-      if (entries.length > 8) {
-        throw StateError(
-          'Use up to 8 different products per seller in one estimate.',
-        );
-      }
       if (total(entries) < (entries.first['minimumPaise'] as int)) {
         throw StateError(
           '${entries.first['shopName']}: minimum purchase is ${money(entries.first['minimumPaise'] as int)}.',

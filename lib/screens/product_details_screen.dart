@@ -559,7 +559,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             p['isActive'] == true &&
             p['status'] == 'Approved',
       )
-      .take(20)
       .map(
         (p) => {
           ...p,
